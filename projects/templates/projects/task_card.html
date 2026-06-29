@@ -1,0 +1,24 @@
+<div class="task-card priority-{{ task.priority }}" 
+     draggable="true" 
+     data-task-id="{{ task.pk }}"
+     data-project-id="{{ project.pk }}">
+    <div class="task-card-top">
+        <span class="priority-badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+    </div>
+    <h4>
+        <a href="{% url 'task_detail' project.pk task.pk %}">{{ task.title }}</a>
+    </h4>
+    {% if task.description %}
+        <p class="task-desc">{{ task.description|truncatewords:10 }}</p>
+    {% endif %}
+    <div class="task-meta">
+        {% if task.assigned_to %}
+            <span>👤 {{ task.assigned_to.username }}</span>
+        {% else %}
+            <span class="unassigned">Unassigned</span>
+        {% endif %}
+        {% if task.due_date %}
+            <span>📅 {{ task.due_date }}</span>
+        {% endif %}
+    </div>
+</div>

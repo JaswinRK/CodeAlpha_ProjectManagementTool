@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}My Projects — ProjectHub{% endblock %}
+ 
+{% block content %}
+<div class="page-header">
+    <h1>🗂 My Projects</h1>
+    <a href="{% url 'project_create' %}" class="btn btn-primary">+ New Project</a>
+</div>
+ 
+{% if owned_projects %}
+    <h2 class="section-title">Projects I Own</h2>
+    <div class="project-grid">
+        {% for project in owned_projects %}
+            <div class="project-card">
+                <div class="project-card-header">
+                    <h3><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></h3>
+                    <span class="badge badge-owner">Owner</span>
+                </div>
+                <p class="project-desc">{{ project.description|truncatewords:15 }}</p>
+                <div class="project-meta">
+                    <span>👥 {{ project.members.count }} members</span>
+                    <span>📋 {{ project.tasks.count }} tasks</span>
+                </div>
+                <div class="project-actions">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-primary">View Board</a>
+                    <a href="{% url 'project_edit' project.pk %}" class="btn btn-sm btn-secondary">Edit</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+ 
+{% if joined_projects %}
+    <h2 class="section-title">Projects I'm In</h2>
+    <div class="project-grid">
+        {% for project in joined_projects %}
+            <div class="project-card">
+                <div class="project-card-header">
+                    <h3><a href="{% url 'project_detail' project.pk %}">{{ project.name }}</a></h3>
+                    <span class="badge badge-member">Member</span>
+                </div>
+                <p class="project-desc">{{ project.description|truncatewords:15 }}</p>
+                <div class="project-meta">
+                    <span>👤 {{ project.created_by.username }}</span>
+                    <span>📋 {{ project.tasks.count }} tasks</span>
+                </div>
+                <div class="project-actions">
+                    <a href="{% url 'project_detail' project.pk %}" class="btn btn-sm btn-primary">View Board</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+ 
+{% if not owned_projects and not joined_projects %}
+    <div class="empty-state">
+        <p>🚀 You have no projects yet.</p>
+        <a href="{% url 'project_create' %}" class="btn btn-primary">Create your first project</a>
+    </div>
+{% endif %}
+{% endblock %}

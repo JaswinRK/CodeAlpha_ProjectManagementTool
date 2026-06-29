@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}{{ task.title }} — ProjectHub{% endblock %}
+ 
+{% block content %}
+<div class="page-header">
+    <div>
+        <small><a href="{% url 'project_detail' project.pk %}">← {{ project.name }}</a></small>
+        <h1>{{ task.title }}</h1>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'task_edit' project.pk task.pk %}" class="btn btn-secondary">Edit Task</a>
+        <a href="{% url 'task_delete' project.pk task.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+</div>
+ 
+<div class="task-detail-grid">
+    <!-- Task Info -->
+    <div class="task-info-card">
+        <h3>Task Details</h3>
+        <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="badge status-{{ task.status }}">{{ task.get_status_display }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Priority</span>
+            <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Assigned To</span>
+            <span>{{ task.assigned_to.username|default:"Unassigned" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Due Date</span>
+            <span>{{ task.due_date|default:"No due date" }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Created By</span>
+            <span>{{ task.created_by.username }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Created At</span>
+            <span>{{ task.created_at|date:"M d, Y" }}</span>
+        </div>
+ 
+        {% if task.description %}
+            <div class="task-description">
+                <h4>Description</h4>
+                <p>{{ task.description }}</p>
+            </div>
+        {% endif %}
+ 
+        <!-- Quick Status Update -->
+        <div class="status-update">
+            <h4>Move Task</h4>
+            <div class="status-buttons">
+                <form method="POST" action="{% url 'task_update_status' project.pk task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="todo">
+                    <button type="submit" class="btn btn-sm {% if task.status == 'todo' %}btn-primary{% else %}btn-secondary{% endif %}">To Do</button>
+                </form>
+                <form method="POST" action="{% url 'task_update_status' project.pk task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="in_progress">
+                    <button type="submit" class="btn btn-sm {% if task.status == 'in_progress' %}btn-primary{% else %}btn-secondary{% endif %}">In Progress</button>
+                </form>
+                <form method="POST" action="{% url 'task_update_status' project.pk task.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="done">
+                    <button type="submit" class="btn btn-sm {% if task.status == 'done' %}btn-primary{% else %}btn-secondary{% endif %}">Done</button>
+                </form>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Comments Section -->
+    <div class="comments-section">
+        <h3>💬 Comments ({{ comments.count }})</h3>
+ 
+        {% for comment in comments %}
+            <div class="comment-card">
+                <div class="comment-header">
+                    <strong>{{ comment.author.username }}</strong>
+                    <small>{{ comment.created_at|date:"M d, Y H:i" }}</small>
+                </div>
+                <p>{{ comment.content }}</p>
+            </div>
+        {% empty %}
+            <p class="empty-state">No comments yet. Be the first!</p>
+        {% endfor %}
+ 
+        <!-- Add Comment -->
+        <div class="add-comment">
+            <h4>Add a Comment</h4>
+            <form method="POST">
+                {% csrf_token %}
+                {{ comment_form.content }}
+                <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Post Comment</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

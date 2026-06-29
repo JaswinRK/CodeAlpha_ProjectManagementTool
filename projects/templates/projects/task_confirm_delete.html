@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Delete Task — ProjectHub{% endblock %}
+ 
+{% block content %}
+<div class="auth-card" style="max-width: 500px; text-align: center;">
+    <h2>🗑 Delete Task</h2>
+    <p>Are you sure you want to delete <strong>{{ task.title }}</strong>?</p>
+    <p class="text-danger">All comments on this task will also be deleted.</p>
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'task_detail' project.pk task.pk %}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

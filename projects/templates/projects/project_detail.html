@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}{{ project.name }} — ProjectHub{% endblock %}
+ 
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1>{{ project.name }}</h1>
+        <p class="project-desc">{{ project.description }}</p>
+        <small>Created by {{ project.created_by.username }}</small>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'task_create' project.pk %}" class="btn btn-primary">+ Add Task</a>
+        {% if project.created_by == request.user %}
+            <a href="{% url 'project_edit' project.pk %}" class="btn btn-secondary">Edit Project</a>
+            <a href="{% url 'project_delete' project.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+    </div>
+</div>
+ 
+<!-- Members -->
+<div class="members-bar">
+    <span>👥 Members: </span>
+    <span class="member-chip">{{ project.created_by.username }} (Owner)</span>
+    {% for member in project.members.all %}
+        <span class="member-chip">{{ member.username }}</span>
+    {% endfor %}
+</div>
+ 
+<!-- Kanban Board -->
+<div class="kanban-board">
+    <!-- TO DO -->
+    <div class="kanban-column" id="col-todo" data-status="todo">
+        <div class="kanban-col-header todo-header">
+            <h3>📋 To Do</h3>
+            <span class="task-count">{{ todo_tasks.count }}</span>
+        </div>
+        <div class="kanban-cards" id="todo-cards">
+            {% for task in todo_tasks %}
+                {% include 'projects/task_card.html' %}
+            {% empty %}
+                <p class="empty-col">No tasks here</p>
+            {% endfor %}
+        </div>
+    </div>
+ 
+    <!-- IN PROGRESS -->
+    <div class="kanban-column" id="col-in_progress" data-status="in_progress">
+        <div class="kanban-col-header progress-header">
+            <h3>⚡ In Progress</h3>
+            <span class="task-count">{{ in_progress_tasks.count }}</span>
+        </div>
+        <div class="kanban-cards" id="inprogress-cards">
+            {% for task in in_progress_tasks %}
+                {% include 'projects/task_card.html' %}
+            {% empty %}
+                <p class="empty-col">No tasks here</p>
+            {% endfor %}
+        </div>
+    </div>
+ 
+    <!-- DONE -->
+    <div class="kanban-column" id="col-done" data-status="done">
+        <div class="kanban-col-header done-header">
+            <h3>✅ Done</h3>
+            <span class="task-count">{{ done_tasks.count }}</span>
+        </div>
+        <div class="kanban-cards" id="done-cards">
+            {% for task in done_tasks %}
+                {% include 'projects/task_card.html' %}
+            {% empty %}
+                <p class="empty-col">No tasks here</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+ 
+<script>
+    const projectPk = "{{ project.pk }}";
+</script>
+{% endblock %}

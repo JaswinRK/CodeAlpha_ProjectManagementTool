@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Profile — ProjectHub{% endblock %}
+ 
+{% block content %}
+<div class="page-header">
+    <h1>👤 My Profile</h1>
+</div>
+ 
+<div class="auth-card" style="max-width: 500px;">
+    <form method="POST">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label>{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                    <span class="field-error">{{ field.errors.0 }}</span>
+                {% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+    </form>
+</div>
+{% endblock %}

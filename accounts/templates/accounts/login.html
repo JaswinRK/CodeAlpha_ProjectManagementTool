@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Login — ProjectHub{% endblock %}
+ 
+{% block content %}
+<div class="auth-container">
+    <div class="auth-card">
+        <h2>Welcome Back 👋</h2>
+        <p class="auth-subtitle">Log in to your account</p>
+ 
+        <form method="POST">
+            {% csrf_token %}
+            {% for field in form %}
+                <div class="form-group">
+                    <label>{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                        <span class="field-error">{{ field.errors.0 }}</span>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-full">Login</button>
+        </form>
+ 
+        <p class="auth-switch">Don't have an account? <a href="{% url 'register' %}">Register here</a></p>
+    </div>
+</div>
+{% endblock %}
